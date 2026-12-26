@@ -438,8 +438,8 @@ private fun AccountBubble(vm: LauncherViewModel, account: pro.cslauncher.core.ac
             Column(Modifier.weight(1f, fill = false)) {
                 Text(account?.username ?: "Add account", color = p.text, fontFamily = AppFont, fontWeight = FontWeight.Bold, fontSize = 11.sp, lineHeight = 13.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(when (account?.type) { null -> "Sign in to play"; pro.cslauncher.app.core.account.AccountType.OFFLINE -> "Offline"; pro.cslauncher.app.core.account.AccountType.CUSTOM -> account.authServerName ?: "Custom server"; else -> account.type.name.lowercase().replaceFirstChar(Char::uppercase) },
-                    color = if (account?.type == pro.cslauncher.app.core.account.AccountType.OFFLINE) p.accent else p.textMuted, fontSize = 9.sp, lineHeight = 11.sp, maxLines = 1)
+                Text(when (account?.type) { null -> "Sign in to play"; pro.cslauncher.core.account.AccountType.OFFLINE -> "Offline"; pro.cslauncher.core.account.AccountType.CUSTOM -> account.authServerName ?: "Custom server"; else -> account.type.name.lowercase().replaceFirstChar(Char::uppercase) },
+                    color = if (account?.type == pro.cslauncher.core.account.AccountType.OFFLINE) p.accent else p.textMuted, fontSize = 9.sp, lineHeight = 11.sp, maxLines = 1)
             }
         }
     }
