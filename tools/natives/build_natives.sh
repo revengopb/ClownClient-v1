@@ -49,7 +49,8 @@ setup_abi() {
   AR="$TC/bin/llvm-ar"; STRIP="$TC/bin/llvm-strip"; RANLIB="$TC/bin/llvm-ranlib"
   B="$WORK/build-$ABI"; STAGE="$WORK/stage-$ABI"; mkdir -p "$B" "$STAGE"
   CMAKE_ANDROID=(-DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" -DANDROID_ABI="$ABI"
-                 -DANDROID_PLATFORM="android-$API" -DCMAKE_BUILD_TYPE=Release -DANDROID_STL=c++_static -G Ninja)
+                 -DANDROID_PLATFORM="android-$API" -DCMAKE_BUILD_TYPE=Release -DANDROID_STL=c++_static
+                 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -G Ninja)
 }
 
 # ------------------------------------------------------------------------------------------------ LWJGL generator
