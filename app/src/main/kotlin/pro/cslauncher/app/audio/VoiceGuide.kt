@@ -38,7 +38,8 @@ object VoiceGuide {
     private var lastAt = 0L
     private var lastClip: Clip? = null
 
-    private fun mode(): VoiceGuideMode = runCatching { Services.settings.state.value.voiceGuide }.getOrDefault(VoiceGuideMode.OFF)
+    // ClownClient ships without spoken tutorial narration. Keep this hard-disabled for existing installs too.
+    private fun mode(): VoiceGuideMode = VoiceGuideMode.OFF
 
     fun play(ctx: Context, clip: Clip) {
         val m = mode()
