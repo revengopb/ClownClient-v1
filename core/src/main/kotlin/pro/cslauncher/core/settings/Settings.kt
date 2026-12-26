@@ -93,7 +93,7 @@ val CursorSettings.virtualMouseOn: Boolean get() = mode == CursorMode.TOUCHPAD
      * page is opened. (New key: build 71 stored "voiceGuide" = EVERY_TAP for everyone.)
      */
     @kotlinx.serialization.SerialName("voiceGuideMode")
-    val voiceGuide: VoiceGuideMode = VoiceGuideMode.FIRST_TIME,
+    val voiceGuide: VoiceGuideMode = VoiceGuideMode.OFF,
     val downloadConcurrency: Int = 6,
     val downloadAttempts: Int = 3,
     val showSnapshots: Boolean = false,
