@@ -171,12 +171,12 @@ data class PresenceInput(
 )
 
 object PresenceComposer {
-    const val APP_NAME = "CS Launcher X"
-    const val ASSETS_BASE_URL = "https://raw.githubusercontent.com/JoooaoooDVD/cslauncher-assets/main/"
-    const val LOGO_URL = ASSETS_BASE_URL + "cs_launcher_logo.png"
-    const val DISCORD_INVITE_URL = "https://discord.gg/GRR4BUx5kw"
-    const val YOUTUBE_URL = "https://youtube.com/@craft-studio-official?si=oQ1Yr8QIreeiQ4IU"
-    val BUTTONS = listOf(PresenceButton("Join our Discord", DISCORD_INVITE_URL), PresenceButton("YouTube channel", YOUTUBE_URL))
+    const val APP_NAME = "ClownClient"
+    const val ASSETS_BASE_URL = "https://raw.githubusercontent.com/revengopb/ClownClient-v1/main/app/src/main/assets/discord/"
+    const val LOGO_URL = ASSETS_BASE_URL + "clownclient-logo.jpg"
+    const val DISCORD_INVITE_URL = "https://discord.gg/w7TVxxHhfX"
+    const val YOUTUBE_URL = ""
+    val BUTTONS = listOf(PresenceButton("Join ClownClient Discord", DISCORD_INVITE_URL))
 
     /** Discord_ActivityTypes: 0 = Playing, 2 = Listening. */
     const val ACTIVITY_PLAYING = 0
