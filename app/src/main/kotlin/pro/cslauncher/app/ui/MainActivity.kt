@@ -311,7 +311,7 @@ fun LauncherApp(vm: LauncherViewModel, animatedBackground: Boolean = true, initi
                         Tab.HOME -> HomeScreen(vm, onOpen = { overlay = it }, onTab = { tab = it }, onSkins = { browseSkins = true; tab = Tab.BROWSE })
                         Tab.PROFILES -> ProfilesScreen(vm, onEdit = { overlay = Overlay.EditProfile(it) }, onOpen = { overlay = it })
                         Tab.MANAGER -> ManagerScreen(vm, open = { overlay = Overlay.Content(it) }, browse = { tab = Tab.BROWSE })
-                        Tab.BROWSE -> BrowseScreen(vm, onOpen = { overlay = it }, openSkins = browseSkins, onSkinsOpened = { browseSkins = false })
+                 Tab.BROWSE -> BrowseScreen(vm, onOpen = { overlay = it }, openSkins = browseSkins, onSkinsOpened = { browseSkins = false })
                         Tab.FRIENDS -> pro.cslauncher.app.friends.FriendsPanel(inGame = false, toast = { vm.toast(it) }, onJoin = { a, e, v, h -> pro.cslauncher.app.audio.VoiceGuide.play(screenCtx, pro.cslauncher.app.audio.VoiceGuide.Clip.JOIN_WORLD); vm.joinWorld(a, e, v, h) },
                             openChatSignal = friendsChat, myHead = { size -> AccountFace(vm, ui.activeAccount, size) })
                         Tab.SERVERS -> ServersScreen(vm)
@@ -343,8 +343,8 @@ fun LauncherApp(vm: LauncherViewModel, animatedBackground: Boolean = true, initi
                 .fillMaxHeight().width(60.dp).padding(start = 4.dp, end = 4.dp, top = 5.dp, bottom = 7.dp)
                 .background(Color(0x3B181A22), RoundedCornerShape(16.dp)).border(1.dp, Color(0x30FFFFFF), RoundedCornerShape(16.dp)).padding(horizontal = 4.dp, vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(pro.cslauncher.app.R.drawable.cs_logo),
-                    contentDescription = "CS Launcher X", modifier = Modifier.size(36.dp).clip(RoundedCornerShape(7.dp)))
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(pro.cslauncher.app.R.drawable.clown_splash),
+                    contentDescription = "Clown Client", modifier = Modifier.size(36.dp).clip(RoundedCornerShape(7.dp)))
                 Spacer(Modifier.height(5.dp))
                 Column(Modifier.weight(1f).verticalScroll(androidx.compose.foundation.rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -374,9 +374,9 @@ fun LauncherApp(vm: LauncherViewModel, animatedBackground: Boolean = true, initi
             Row(Modifier.align(Alignment.TopStart).fillMaxWidth().windowInsetsPadding(insets)
                 .padding(start = 68.dp, end = 8.dp).height(50.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("CS", color = LocalPalette.current.accent, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                    Text("CLOWN", color = LocalPalette.current.accent, fontWeight = FontWeight.Black, fontSize = 16.sp)
                     Spacer(Modifier.width(4.dp))
-                    Text("LAUNCHER X", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = .5.sp, maxLines = 1)
+                    Text("CLIENT", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = .5.sp, maxLines = 1)
                     Spacer(Modifier.width(10.dp))
                     Text(when (tab) { Tab.HOME -> "HOME"; Tab.PROFILES -> "PROFILES"; Tab.MANAGER -> "MANAGER"; Tab.BROWSE -> "DISCOVER"; Tab.FRIENDS -> "FRIENDS"; Tab.SERVERS -> "SERVERS"; Tab.PARTNERS -> "PARTNERS"; Tab.SETTINGS -> "SETTINGS" },
                         color = LocalPalette.current.accent, fontWeight = FontWeight.Bold, fontSize = 8.sp, maxLines = 1,
@@ -438,8 +438,8 @@ private fun AccountBubble(vm: LauncherViewModel, account: pro.cslauncher.core.ac
             Column(Modifier.weight(1f, fill = false)) {
                 Text(account?.username ?: "Add account", color = p.text, fontFamily = AppFont, fontWeight = FontWeight.Bold, fontSize = 11.sp, lineHeight = 13.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(when (account?.type) { null -> "Sign in to play"; pro.cslauncher.core.account.AccountType.OFFLINE -> "Offline"; pro.cslauncher.core.account.AccountType.CUSTOM -> account.authServerName ?: "Custom server"; else -> account.type.name.lowercase().replaceFirstChar(Char::uppercase) },
-                    color = if (account?.type == pro.cslauncher.core.account.AccountType.OFFLINE) p.accent else p.textMuted, fontSize = 9.sp, lineHeight = 11.sp, maxLines = 1)
+                Text(when (account?.type) { null -> "Sign in to play"; pro.cslauncher.app.core.account.AccountType.OFFLINE -> "Offline"; pro.cslauncher.app.core.account.AccountType.CUSTOM -> account.authServerName ?: "Custom server"; else -> account.type.name.lowercase().replaceFirstChar(Char::uppercase) },
+                    color = if (account?.type == pro.cslauncher.app.core.account.AccountType.OFFLINE) p.accent else p.textMuted, fontSize = 9.sp, lineHeight = 11.sp, maxLines = 1)
             }
         }
     }
