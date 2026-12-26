@@ -17,8 +17,8 @@ class RichPresenceTest {
     @Test fun csLauncherXBrandIsPresentInEveryRpcScene() {
         for (scene in Scene.entries) {
             val spec = PresenceComposer.compose(PresenceInput(scene, null))
-            assertEquals("CS Launcher X", spec.name)
-            assertTrue(spec.largeText.startsWith("CS Launcher X"), scene.name)
+            assertEquals("ClownClient", spec.name)
+            assertTrue(spec.largeText.startsWith("ClownClient"), scene.name)
         }
     }
 
@@ -64,7 +64,7 @@ class RichPresenceTest {
     @Test
     fun composesLikeTheDesign() {
         val home = PresenceComposer.compose(PresenceInput(Scene.HOME, fabric, startEpochSec = 10))
-        assertEquals("CS Launcher X", home.name)
+        assertEquals("ClownClient", home.name)
         assertEquals("Home screen", home.details); assertEquals("Profile: Spunky Optimized", home.state)
         assertEquals(PresenceComposer.LOGO_URL, home.largeImage); assertNull(home.smallImage)
         assertEquals(PresenceComposer.DISPLAY_NAME, home.statusDisplayType)
@@ -95,7 +95,8 @@ class RichPresenceTest {
         val unsaved = PresenceComposer.compose(PresenceInput(Scene.MULTIPLAYER, fabric, place = Place(Scene.MULTIPLAYER, host = "play.example.net", port = 25565)))
         assertEquals("play.example.net", unsaved.details)
 
-        assertEquals(listOf("https://discord.gg/GRR4BUx5kw", "https://youtube.com/@craft-studio-official?si=oQ1Yr8QIreeiQ4IU"), mp.buttons.map { it.url })
+        assertEquals(listOf(PresenceComposer.DISCORD_INVITE_URL, PresenceComposer.WEBSITE_URL), mp.buttons.map { it.url })
+        assertEquals(listOf("Join ClownClient Discord", "ClownClient Website"), mp.buttons.map { it.label })
         val vanilla = PresenceComposer.compose(PresenceInput(Scene.MENU, PresenceInfo("V", "26.3"), mods = 9))
         assertEquals("Main menu", vanilla.state); assertEquals("26.3", PresenceComposer.compose(PresenceInput(Scene.LAUNCHING, PresenceInfo("V", "26.3"), mods = 9)).state)
         assertEquals(PresenceComposer.ASSETS_BASE_URL + "grass_block.png", vanilla.largeImage)
