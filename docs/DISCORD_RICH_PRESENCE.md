@@ -1,20 +1,18 @@
 # Discord Rich Presence
 
-CS Launcher Pro shows what you are doing on your Discord profile, the same way CSL2 does. It needs **no Discord
+ClownClient shows what you are doing on your Discord profile, the same way CSL2 does. It needs **no Discord
 login**: the launcher uses Discord's official Social SDK in "Rich Presence without authentication" mode, which hands the
 presence to the **Discord app installed and signed in on the same phone**. The only option is the switch in
 Settings → Discord (on by default).
 
 ## What friends see
 
-The card says **Playing CS Launcher Pro** (the Developer Portal application `1563136590275153960`). Every card has
-two buttons: **Join our Discord** → `https://discord.gg/GRR4BUx5kw` and **YouTube channel** →
-`https://youtube.com/@craft-studio-official?si=oQ1Yr8QIreeiQ4IU`. Discord hides your own buttons from you; friends
-see them.
+The card says **Playing ClownClient** (the Developer Portal application `1586414146612887785`). Every card has two buttons: **Join ClownClient Discord** → `https://discord.gg/w7TVxxHhfX` and **ClownClient Website** →
+`https://clownclient.dpdns.org`. Discord hides your own buttons from you; friends see them.
 
 | Scene | Headline | Details / State | Large image | Small image |
 |---|---|---|---|---|
-| Home screen (launcher open) | CS Launcher Pro | `Home screen` / `Profile: <name>` | CS Launcher logo (links to YouTube) | none |
+| Home screen (launcher open) | ClownClient | `Home screen` / `Profile: <name>` | CS Launcher logo (links to YouTube) | none |
 | Launching (PLAY pressed) | `Launching <profile>` | `<version> · <loader> · N mods` | profile icon | CS logo |
 | Loading (game started) | `<profile>` | `Loading…` | profile icon | CS logo |
 | Main menu | `<profile>` | `Main menu` | profile icon | CS logo |
@@ -102,5 +100,5 @@ Only one process can talk to the Discord app at a time:
 * Install the Discord app on the same phone and sign in. Presence goes through it.
 * In Discord: Settings → Activity privacy → *Share your activity* must be on.
 * If Discord shows a different application name, rename the application in the Discord Developer Portal to
-  "CS Launcher Pro". The name comes from the portal, not from the phone.
+  "ClownClient". The name comes from the portal, not from the phone.
 * Discord accepts about 5 updates per 20 s; the launcher only sends when something changed.
