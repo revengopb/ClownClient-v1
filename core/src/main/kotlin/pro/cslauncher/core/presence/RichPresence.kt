@@ -175,8 +175,12 @@ object PresenceComposer {
     const val ASSETS_BASE_URL = "https://raw.githubusercontent.com/revengopb/ClownClient-v1/main/app/src/main/assets/discord/"
     const val LOGO_URL = ASSETS_BASE_URL + "clownclient-logo.jpg"
     const val DISCORD_INVITE_URL = "https://discord.gg/w7TVxxHhfX"
+    const val WEBSITE_URL = "https://clownclient.dpdns.org"
     const val YOUTUBE_URL = ""
-    val BUTTONS = listOf(PresenceButton("Join ClownClient Discord", DISCORD_INVITE_URL))
+    val BUTTONS = listOf(
+        PresenceButton("Join ClownClient Discord", DISCORD_INVITE_URL),
+        PresenceButton("ClownClient Website", WEBSITE_URL),
+    )
 
     /** Discord_ActivityTypes: 0 = Playing, 2 = Listening. */
     const val ACTIVITY_PLAYING = 0
