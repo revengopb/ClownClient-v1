@@ -35,7 +35,21 @@ object ClownClientUpdater {
         val app = context.applicationContext
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val pending = File(prefs.getString("pending_apk", "").orEmpty())
-        if (pending.isFile && pending.length() > 1_000_000L) {
+        val pendingVersion = prefs.getInt("pending_version", 0)
+
+        // Android keeps app data across an in-place update. Once the new version is running,
+        // discard the downloaded APK so it can never trigger the installer again.
+        if (pendingVersion > 0 && pendingVersion <= BuildConfig.VERSION_CODE) {
+            pending.delete()
+            prefs.edit()
+                .remove("pending_apk")
+                .remove("pending_version")
+                .putBoolean("awaiting_install_permission", false)
+                .remove("last_install_prompt")
+                .apply()
+        }
+
+        if (pending.isFile && pending.length() > 1_000_000L && pendingVersion > BuildConfig.VERSION_CODE) {
             val awaiting = prefs.getBoolean("awaiting_install_permission", false)
             if (android.os.Build.VERSION.SDK_INT >= 26 && !app.packageManager.canRequestPackageInstalls()) {
                 if (!awaiting) {
