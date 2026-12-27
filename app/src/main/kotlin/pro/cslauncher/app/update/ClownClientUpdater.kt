@@ -36,6 +36,17 @@ object ClownClientUpdater {
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val pending = File(prefs.getString("pending_apk", "").orEmpty())
         if (pending.isFile && pending.length() > 1_000_000L) {
+            val awaiting = prefs.getBoolean("awaiting_install_permission", false)
+            if (android.os.Build.VERSION.SDK_INT >= 26 && !app.packageManager.canRequestPackageInstalls()) {
+                if (!awaiting) {
+                    prefs.edit().putBoolean("awaiting_install_permission", true).apply()
+                    installOrRequestPermission(context, pending)
+                }
+                return
+            }
+            prefs.edit().putBoolean("awaiting_install_permission", false).apply()
+            if (System.currentTimeMillis() - prefs.getLong("last_install_prompt", 0L) < 12L * 60L * 60L * 1000L) return
+            prefs.edit().putLong("last_install_prompt", System.currentTimeMillis()).apply()
             installOrRequestPermission(context, pending)
             return
         }
@@ -87,6 +98,12 @@ object ClownClientUpdater {
         if (downloaded != null) {
             withContext(Dispatchers.Main) {
                 Toast.makeText(context, "ClownClient update downloaded. Preparing installation…", Toast.LENGTH_LONG).show()
+                val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                if (android.os.Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
+                    prefs.edit().putBoolean("awaiting_install_permission", true).apply()
+                } else {
+                    prefs.edit().putLong("last_install_prompt", System.currentTimeMillis()).apply()
+                }
                 installOrRequestPermission(context, downloaded)
             }
         }
