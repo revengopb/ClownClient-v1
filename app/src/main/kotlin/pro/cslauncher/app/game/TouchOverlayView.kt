@@ -68,7 +68,6 @@ class TouchOverlayView(ctx: Context, val engine: TouchEngine, private val cursor
     }
 
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
-        if (event.isFromSource(InputDevice.SOURCE_MOUSE) && event.actionMasked == MotionEvent.ACTION_BUTTON_PRESS && textEditorEnabled) dismissKeyboard()
         if (event.isFromSource(InputDevice.SOURCE_MOUSE) && physicalMouseHandler?.invoke(event) == true) return true
         return super.onGenericMotionEvent(event)
     }
@@ -144,7 +143,6 @@ class TouchOverlayView(ctx: Context, val engine: TouchEngine, private val cursor
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_DOWN && textEditorEnabled) dismissKeyboard()
         if (e.isFromSource(InputDevice.SOURCE_MOUSE) && physicalMouseHandler?.invoke(e) == true) return true
         if (e.isFromSource(InputDevice.SOURCE_TOUCHSCREEN) && e.actionMasked == MotionEvent.ACTION_DOWN) cursor.externalMouseActive = false
         val t = e.eventTime
