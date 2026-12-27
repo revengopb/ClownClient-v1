@@ -343,8 +343,8 @@ fun LauncherApp(vm: LauncherViewModel, animatedBackground: Boolean = true, initi
                 .fillMaxHeight().width(60.dp).padding(start = 4.dp, end = 4.dp, top = 5.dp, bottom = 7.dp)
                 .background(Color(0x3B181A22), RoundedCornerShape(16.dp)).border(1.dp, Color(0x30FFFFFF), RoundedCornerShape(16.dp)).padding(horizontal = 4.dp, vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(pro.cslauncher.app.R.drawable.clown_splash),
-                    contentDescription = "Clown Client", modifier = Modifier.size(36.dp).clip(RoundedCornerShape(7.dp)))
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(pro.cslauncher.app.R.drawable.clownclient_icon),
+                    contentDescription = "ClownClient cube logo", modifier = Modifier.size(36.dp).clip(RoundedCornerShape(7.dp)))
                 Spacer(Modifier.height(5.dp))
                 Column(Modifier.weight(1f).verticalScroll(androidx.compose.foundation.rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -359,7 +359,15 @@ fun LauncherApp(vm: LauncherViewModel, animatedBackground: Boolean = true, initi
                             if (selected) Box(Modifier.align(Alignment.CenterStart).width(3.dp).height(27.dp).background(LocalPalette.current.accent, RoundedCornerShape(4.dp)))
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 Box {
-                                    AppIcon(t.icon, size = 18.dp, tint = color)
+                                    if (t == Tab.SETTINGS) {
+                                        androidx.compose.foundation.Image(
+                                            androidx.compose.ui.res.painterResource(pro.cslauncher.app.R.drawable.clownclient_icon),
+                                            contentDescription = "ClownClient settings",
+                                            modifier = Modifier.size(18.dp).clip(RoundedCornerShape(4.dp))
+                                        )
+                                    } else {
+                                        AppIcon(t.icon, size = 18.dp, tint = color)
+                                    }
                                     if (t == Tab.FRIENDS && friends.inbox.unread + friends.snapshot.incomingRequests > 0)
                                         Box(Modifier.align(Alignment.TopEnd).size(6.dp).background(LocalPalette.current.accent, CircleShape))
                                 }
