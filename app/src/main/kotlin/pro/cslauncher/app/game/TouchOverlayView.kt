@@ -144,6 +144,11 @@ class TouchOverlayView(ctx: Context, val engine: TouchEngine, private val cursor
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
         if (e.isFromSource(InputDevice.SOURCE_MOUSE) && physicalMouseHandler?.invoke(e) == true) return true
+        // Game controls share this view with the IME editor. Keep this view as the active editor
+        // when the player taps movement/action controls, so an ordinary game tap doesn't dismiss chat.
+        if (textEditorEnabled && (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_POINTER_DOWN) && !hasFocus()) {
+            requestFocus()
+        }
         if (e.isFromSource(InputDevice.SOURCE_TOUCHSCREEN) && e.actionMasked == MotionEvent.ACTION_DOWN) cursor.externalMouseActive = false
         val t = e.eventTime
         when (e.actionMasked) {
