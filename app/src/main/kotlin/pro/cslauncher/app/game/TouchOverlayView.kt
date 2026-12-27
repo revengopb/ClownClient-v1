@@ -478,7 +478,7 @@ class TouchOverlayView(ctx: Context, val engine: TouchEngine, private val cursor
 
             override fun commitText(t: CharSequence, newCursorPosition: Int): Boolean {
                 val value = t.toString()
-                val lineEnd = value.indexOfAny(charArrayOf('\\n', '\\r'))
+                val lineEnd = value.indexOfAny(charArrayOf('\n', '\r'))
                 if (lineEnd < 0) textTarget.text(value)
                 else {
                     if (lineEnd > 0) textTarget.text(value.substring(0, lineEnd))
