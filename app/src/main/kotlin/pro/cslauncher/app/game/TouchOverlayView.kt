@@ -470,11 +470,24 @@ class TouchOverlayView(ctx: Context, val engine: TouchEngine, private val cursor
             override fun deleteSurroundingText(before: Int, after: Int): Boolean {
                 repeat(before.coerceAtMost(64)) { tap(Glfw.KEY_BACKSPACE) }; return true
             }
-            override fun performEditorAction(actionCode: Int): Boolean { tap(Glfw.KEY_ENTER); dismissKeyboard(); return true }
+            private fun submitAndCloseKeyboard() {
+                // Deliver Enter to Minecraft, then dismiss after the IME has finished its action callback.
+                tap(Glfw.KEY_ENTER)
+                post { dismissKeyboard() }
+                postDelayed({ dismissKeyboard() }, 180)
+                postDelayed({ dismissKeyboard() }, 420)
+            }
+            override fun performEditorAction(actionCode: Int): Boolean {
+                submitAndCloseKeyboard()
+                return true
+            }
             override fun sendKeyEvent(event: KeyEvent): Boolean {
                 val k = AndroidKeyMap.toGlfw(event.keyCode) ?: return super.sendKeyEvent(event)
+                if (k == Glfw.KEY_ENTER) {
+                    if (event.action == KeyEvent.ACTION_UP) submitAndCloseKeyboard()
+                    return true
+                }
                 textTarget.key(k, event.action == KeyEvent.ACTION_DOWN)
-                if (k == Glfw.KEY_ENTER && event.action == KeyEvent.ACTION_UP) dismissKeyboard()
                 return true
             }
             private fun tap(k: Int) { textTarget.key(k, true); textTarget.key(k, false) }
