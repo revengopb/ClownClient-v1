@@ -10,6 +10,10 @@ on:
         description: "Also rebuild LWJGL/GL4ES/MobileGlues from source (slow, 90-120 min). Not needed for the APK build."
         type: boolean
         default: false
+      publish_release:
+        description: "Publish this build to GitHub Releases (leave off for normal test builds)."
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -173,7 +177,7 @@ jobs:
           retention-days: 7
 
       - name: Publish APK and updater manifest as a GitHub Release
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
