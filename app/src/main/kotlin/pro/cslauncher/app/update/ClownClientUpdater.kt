@@ -44,8 +44,10 @@ object ClownClientUpdater {
                 }
                 return
             }
+            // If the user has just granted "install unknown apps", continue immediately.
+            // The 12-hour prompt throttle applies only to repeated launches, not permission return.
             prefs.edit().putBoolean("awaiting_install_permission", false).apply()
-            if (System.currentTimeMillis() - prefs.getLong("last_install_prompt", 0L) < 12L * 60L * 60L * 1000L) return
+            if (!awaiting && System.currentTimeMillis() - prefs.getLong("last_install_prompt", 0L) < 12L * 60L * 60L * 1000L) return
             prefs.edit().putLong("last_install_prompt", System.currentTimeMillis()).apply()
             installOrRequestPermission(context, pending)
             return
