@@ -72,13 +72,12 @@ class OfflineSkinStore(private val root: Path) {
     fun effectiveCapeFile(accountId: String): Path? = when {
         meta(accountId).capeHidden -> null
         capeFile(accountId) != null -> capeFile(accountId)
-        skinFile(accountId) == null || meta(accountId).capeSource == "csx-default" -> bundled("csx-default-cape.png")
-        else -> null
+        else -> bundled("csx-default-cape.png")
     }
     fun effectiveSlim(accountId: String): Boolean = if (skinFile(accountId) == null) DEFAULT_SLIM else meta(accountId).slim
 
     @Synchronized private fun bundled(name: String): Path {
-        val revision = if (name == "csx-default-skin.png") "v3" else "v1"
+        val revision = if (name == "csx-default-skin.png") "v3" else "v2"
         val path = root.resolve(".csx-defaults-$revision").resolve(name)
         if (!Files.isRegularFile(path)) {
             val bytes = checkNotNull(OfflineSkinStore::class.java.getResourceAsStream("/skins/$name")) { "Missing bundled texture: $name" }.use { it.readBytes() }
