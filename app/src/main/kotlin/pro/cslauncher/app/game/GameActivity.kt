@@ -652,16 +652,21 @@ class GameActivity : ComponentActivity(), SurfaceHolder.Callback, NativeBridge.L
     private fun onCommand(a: InputAction) {
         when (a) {
             InputAction.ShowKeyboard -> {
-                // The keyboard control is a true toggle. Other game controls do not dismiss the IME;
-                // tapping this same keyboard control explicitly closes it.
+                // Toggle only from the keyboard control. Post IME startup until the overlay has focus;
+                // calling showSoftInput before Android has accepted focus can silently fail in fullscreen.
                 if (overlay.textEditorEnabled) {
                     hideGameKeyboard()
                 } else {
-                    overlay.textEditorEnabled = true; updatePointerCapture(); syncGyro()
+                    overlay.textEditorEnabled = true
+                    updatePointerCapture(); syncGyro()
+                    overlay.isFocusableInTouchMode = true
                     overlay.requestFocus()
-                    getSystemService(InputMethodManager::class.java).apply {
-                        restartInput(overlay)
-                        showSoftInput(overlay, InputMethodManager.SHOW_IMPLICIT)
+                    overlay.post {
+                        if (!isFinishing && !isDestroyed && overlay.textEditorEnabled) {
+                            val imm = getSystemService(InputMethodManager::class.java)
+                            imm.restartInput(overlay)
+                            imm.showSoftInput(overlay, InputMethodManager.SHOW_IMPLICIT)
+                        }
                     }
                 }
             }
