@@ -152,24 +152,10 @@ jobs:
           test -s "$RUNNER_TEMP/release.keystore"
           echo "CS_RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
 
-      - name: Fetch and validate ClownClient default cape
+      - name: Use bundled ClownClient default cape
         run: |
-          set -euo pipefail
-          CAPE_URL="https://laby.net/api/v3/texture/e7447a28eb5d03b01dee9f6710937eb2/capeFront.png"
-          CAPE_FILE="core/src/main/resources/skins/csx-default-cape.png"
-          curl -fL --retry 3 --retry-delay 2 "$CAPE_URL" -o "$RUNNER_TEMP/clownclient-default-cape.png"
-          python3 - "$RUNNER_TEMP/clownclient-default-cape.png" <<'PY'
-          import pathlib, struct, sys
-          p = pathlib.Path(sys.argv[1])
-          data = p.read_bytes()
-          if len(data) > 1024 * 1024 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
-              raise SystemExit("Laby cape response is not a valid PNG")
-          width, height = struct.unpack(">II", data[16:24])
-          if not ((width == 22 and height == 17) or (width % 64 == 0 and 64 <= width <= 1024 and height * 2 == width) or (width % 46 == 0 and height * 46 == width * 22 and width <= 1012)):
-              raise SystemExit(f"Laby cape texture has unsupported dimensions: {width}x{height}")
-          print(f"Validated 15th Anniversary Cape texture: {width}x{height}, {len(data)} bytes")
-          PY
-          cp "$RUNNER_TEMP/clownclient-default-cape.png" "$CAPE_FILE"
+          test -s core/src/main/resources/skins/csx-default-cape.png
+          echo "Using the bundled default cape texture; external preview endpoints are not build dependencies."
 
       - name: Build signed release APK
         env:
