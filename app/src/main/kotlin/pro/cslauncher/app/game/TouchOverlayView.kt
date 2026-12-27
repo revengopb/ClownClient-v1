@@ -461,7 +461,11 @@ class TouchOverlayView(ctx: Context, val engine: TouchEngine, private val cursor
                 val lineEnd = value.indexOfAny(charArrayOf('\n', '\r'))
                 if (lineEnd < 0) textTarget.text(value) else {
                     if (lineEnd > 0) textTarget.text(value.substring(0, lineEnd))
-                    tap(Glfw.KEY_ENTER); dismissKeyboard()
+                    tap(Glfw.KEY_ENTER)
+                    // Let the IME finish committing the line before asking Android to hide it.
+                    post { dismissKeyboard() }
+                    postDelayed({ dismissKeyboard() }, 180)
+                    postDelayed({ dismissKeyboard() }, 420)
                 }
                 return true
             }
