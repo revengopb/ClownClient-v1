@@ -652,12 +652,17 @@ class GameActivity : ComponentActivity(), SurfaceHolder.Callback, NativeBridge.L
     private fun onCommand(a: InputAction) {
         when (a) {
             InputAction.ShowKeyboard -> {
-                // The keyboard control is an opener, not a toggle: tapping it again must not
-                // dismiss an active IME or discard an in-progress chat composition.
-                if (!overlay.textEditorEnabled) {
+                // The keyboard control is a true toggle. Other game controls do not dismiss the IME;
+                // tapping this same keyboard control explicitly closes it.
+                if (overlay.textEditorEnabled) {
+                    hideGameKeyboard()
+                } else {
                     overlay.textEditorEnabled = true; updatePointerCapture(); syncGyro()
                     overlay.requestFocus()
-                    getSystemService(InputMethodManager::class.java).apply { restartInput(overlay); showSoftInput(overlay, 0) }
+                    getSystemService(InputMethodManager::class.java).apply {
+                        restartInput(overlay)
+                        showSoftInput(overlay, InputMethodManager.SHOW_IMPLICIT)
+                    }
                 }
             }
             InputAction.ToggleOverlay -> { engine.overlayHidden = !engine.overlayHidden; overlay.invalidate() }
@@ -899,7 +904,9 @@ class GameActivity : ComponentActivity(), SurfaceHolder.Callback, NativeBridge.L
             e.unicodeChar.takeIf { it > 0 && !Character.isISOControl(it) }?.let { NativeBridge.sendChar(it, mods) }
         if (e.isFromSource(InputDevice.SOURCE_KEYBOARD) && e.device?.isVirtual == false) {
             physicalInput()
-            if (overlay.textEditorEnabled) {
+            // Keep the soft keyboard open while using other game keys. Only Enter submits chat
+            // and closes the IME; ordinary movement/action keys must never dismiss it.
+            if (overlay.textEditorEnabled && e.keyCode == KeyEvent.KEYCODE_ENTER && !down) {
                 hideGameKeyboard()
             }
         }
