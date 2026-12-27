@@ -11,4 +11,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "CSLauncherX"
-include(":core", ":app", ":hostagent")
+include(":core", ":app", ":hostagent", ":desktop")
