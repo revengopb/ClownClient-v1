@@ -1,5 +1,6 @@
 package pro.cslauncher.app.update
 
+import pro.cslauncher.app.BuildConfig
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -66,7 +67,7 @@ object ClownClientUpdater {
                 } ?: return@runCatching null
                 val manifest = JSONObject(manifestText)
                 val remoteCode = manifest.optInt("versionCode", 0)
-                if (remoteCode <= android.os.BuildConfig.VERSION_CODE) return@runCatching null
+                if (remoteCode <= BuildConfig.VERSION_CODE) return@runCatching null
                 val apkUrl = manifest.optString("apkUrl").takeIf { it.startsWith("https://") }
                     ?: return@runCatching null
                 val response = http.newCall(Request.Builder().url(apkUrl).build()).execute()
