@@ -2,7 +2,9 @@ package pro.cslauncher.app.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -10,11 +12,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import pro.cslauncher.app.R
 import pro.cslauncher.app.ui.LauncherViewModel
 import pro.cslauncher.app.ui.theme.*
 
@@ -116,14 +122,19 @@ fun AboutScreen(vm: LauncherViewModel, onBack: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     GlassCard(Modifier.fillMaxWidth().staggerIn(0), padding = 18.dp, strong = true) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconChip("bolt", Tint.MINT, 54.dp); Spacer(Modifier.width(14.dp))
+                            Image(
+                                painter = painterResource(R.drawable.clownclient_icon),
+                                contentDescription = "ClownClient logo",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.size(54.dp).clip(RoundedCornerShape(12.dp))
+                            ); Spacer(Modifier.width(14.dp))
                             Column(Modifier.weight(1f)) {
-                                Text("CRAFT STUDIO", color = p.accent, fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 1.5.sp)
-                                Text("CS Launcher X", color = p.text, fontWeight = FontWeight.Black, fontSize = 22.sp)
+                                Text("CLOWNCLIENT", color = p.accent, fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                                Text("ClownClient", color = p.text, fontWeight = FontWeight.Black, fontSize = 22.sp)
                                 Text("Your worlds. Your way.", color = p.textSecondary, fontSize = 11.sp)
                             }
                         }
-                        Text("An independent Minecraft: Java Edition launcher for Android, made by Craft Studio.",
+                        Text("An independent Minecraft: Java Edition launcher for Android.",
                             color = p.textSecondary, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 12.dp))
                     }
                     if (wide) {
