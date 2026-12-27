@@ -226,7 +226,7 @@ object DefaultLayouts {
         ControlElement("chat_menu", ElementKind.BUTTON, "☰", null, 0.30f, 0.12f, 40f, 40f, actions = listOf(InputAction.LauncherMenu), behavior = ButtonBehavior.TAP),
     )
 
-    // CS Touch: a thumb-friendly, clear-centre layout. Keep the default ID and control IDs so
+    // ClownClient Touch: a thumb-friendly, clear-centre layout. Keep the default ID and control IDs so
     // profiles and editor reset still work; saved user overrides are deliberately never migrated.
     private fun csStyle(e: ControlElement, primary: Boolean = false): ControlElement = e.copy(
         colorArgb = if (primary) 0xFF527FA2 else 0xFF617E91,
@@ -254,7 +254,7 @@ object DefaultLayouts {
         csStyle(ControlElement("keyboard", ElementKind.BUTTON, "⌨", null, 0.96f, 0.07f, 38f, 34f, actions = listOf(InputAction.ShowKeyboard), behavior = ButtonBehavior.TAP)),
         csStyle(ControlElement("menu", ElementKind.BUTTON, "☰", null, 0.89f, 0.07f, 38f, 34f, actions = listOf(InputAction.LauncherMenu), behavior = ButtonBehavior.TAP), true),
     )
-    fun defaultTouch() = ControlLayout(id = "default-touch", name = "CS Touch",
+    fun defaultTouch() = ControlLayout(id = "default-touch", name = "ClownClient Touch",
         modes = mapOf("game" to (csGameControls + csMenuRow + hotbar()),
             "inventory" to inventoryMode.map { csStyle(it) }, "chat" to chatMode.map { csStyle(it) }))
     fun compact() = ControlLayout(id = "compact", name = "Compact",
