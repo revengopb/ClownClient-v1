@@ -17,7 +17,7 @@
 
 **ClownClient V1** brings Minecraft: Java Edition to Android with a touch-friendly launcher, configurable game profiles and mobile-focused controls.
 
-> **Platform:** Android · **Application ID:** `pro.cslauncher.x` · **Release channel:** V1
+> **Platform:** Android · **Application ID:** `pro.clownclient.x` · **Release channel:** V1
 
 ## Features
 
