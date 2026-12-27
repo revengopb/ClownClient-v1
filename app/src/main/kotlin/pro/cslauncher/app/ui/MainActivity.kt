@@ -46,7 +46,9 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import pro.cslauncher.app.Services
 import pro.cslauncher.app.ui.screens.*
 import pro.cslauncher.app.ui.theme.*
@@ -179,6 +181,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume(); Services.settings.reload(); vm.reload()   // picks up results and settings written by the game process
+        lifecycleScope.launch { pro.cslauncher.app.update.ClownClientUpdater.checkAndInstall(this@MainActivity) }
         pro.cslauncher.app.discord.DiscordPresence.launcherIdle(this, vm.ui.value.selected)
     }
 
