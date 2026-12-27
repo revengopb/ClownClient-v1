@@ -177,20 +177,32 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Publish APK as a GitHub Release
+      - name: Publish APK and updater manifest as a GitHub Release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION=$(grep -oP 'appVersionName: String = .*?"\K[0-9.]+' app/build.gradle.kts | head -1 || echo "0.0.0")
+          VERSION_CODE=$("$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$RUNNER_TEMP/clownclient.apk" | sed -n "s/.*versionCode='\\([0-9]*\\)'.*/\\1/p" | head -1)
+          test -n "$VERSION_CODE"
           NAME="ClownClient-${VERSION}-build${GITHUB_RUN_NUMBER}.apk"
-          mkdir -p out && cp "$RUNNER_TEMP/clownclient.apk" "out/$NAME"
           TAG="clownclient-build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:7}"
+          mkdir -p out
+          cp "$RUNNER_TEMP/clownclient.apk" "out/$NAME"
+          python3 - "$VERSION_CODE" "$TAG" "$NAME" <<'PY'
+          import json, pathlib, sys
+          version_code, tag, name = sys.argv[1:]
+          data = {
+              "versionCode": int(version_code),
+              "apkUrl": f"https://github.com/{__import__('os').environ['GITHUB_REPOSITORY']}/releases/download/{tag}/{name}"
+          }
+          pathlib.Path("out/clownclient-update.json").write_text(json.dumps(data))
+          PY
           TITLE="ClownClient ${VERSION}"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" "out/$NAME" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$TAG" "out/$NAME" out/clownclient-update.json --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" "out/$NAME" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TITLE" --notes "ClownClient Android APK."
+            gh release create "$TAG" "out/$NAME" out/clownclient-update.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TITLE" --notes "ClownClient Android APK and automatic update manifest."
           fi
 
       - name: Upload reports on failure
