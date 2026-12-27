@@ -98,7 +98,7 @@ class TouchOverlayView(ctx: Context, val engine: TouchEngine, private val cursor
     /** A slightly larger invisible target so the logo is easy to grab in the middle of a game. */
     private val handleTouchPad = 10f * density
     private val menuLogo by lazy {
-        runCatching { BitmapFactory.decodeResource(context.resources, pro.cslauncher.app.R.drawable.cs_logo) }.getOrNull()
+        runCatching { BitmapFactory.decodeResource(context.resources, pro.cslauncher.app.R.drawable.clownclient_icon) }.getOrNull()
     }
     private val logoPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = true; isDither = true }
     private val logoSrc = android.graphics.Rect()
@@ -416,7 +416,7 @@ class TouchOverlayView(ctx: Context, val engine: TouchEngine, private val cursor
         } else {
             // Defensive fallback if the drawable cannot be decoded.
             menuFallbackPaint.color = 0xFFF0F2F8.toInt(); menuFallbackPaint.alpha = 255; menuFallbackPaint.textSize = 15f * density
-            c.drawText("CS", cx, cy - (menuFallbackPaint.descent() + menuFallbackPaint.ascent()) / 2f, menuFallbackPaint)
+            c.drawText("CLOWN", cx, cy - (menuFallbackPaint.descent() + menuFallbackPaint.ascent()) / 2f, menuFallbackPaint)
         }
 
         // Thin rim: white glass at rest, warm accent while interacting.
@@ -460,44 +460,55 @@ class TouchOverlayView(ctx: Context, val engine: TouchEngine, private val cursor
         outAttrs.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         outAttrs.imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN or EditorInfo.IME_FLAG_NO_EXTRACT_UI or EditorInfo.IME_ACTION_DONE
         return object : BaseInputConnection(this, false) {
+            private var lastEnterAt = 0L
+
+            private fun submitAndCloseKeyboard() {
+                val now = SystemClock.uptimeMillis()
+                // IMEs may report Enter through both commitText("\\n") and performEditorAction().
+                // Deliver it once, but always finish closing the keyboard.
+                if (now - lastEnterAt > 250L) {
+                    lastEnterAt = now
+                    textTarget.key(Glfw.KEY_ENTER, true)
+                    textTarget.key(Glfw.KEY_ENTER, false)
+                }
+                post { dismissKeyboard() }
+                postDelayed({ dismissKeyboard() }, 160)
+                postDelayed({ dismissKeyboard() }, 360)
+            }
+
             override fun commitText(t: CharSequence, newCursorPosition: Int): Boolean {
-                // Some IMEs submit with a committed newline instead of performEditorAction/sendKeyEvent.
                 val value = t.toString()
-                val lineEnd = value.indexOfAny(charArrayOf('\n', '\r'))
-                if (lineEnd < 0) textTarget.text(value) else {
+                val lineEnd = value.indexOfAny(charArrayOf('\\n', '\\r'))
+                if (lineEnd < 0) textTarget.text(value)
+                else {
                     if (lineEnd > 0) textTarget.text(value.substring(0, lineEnd))
-                    tap(Glfw.KEY_ENTER)
-                    // Let the IME finish committing the line before asking Android to hide it.
-                    post { dismissKeyboard() }
-                    postDelayed({ dismissKeyboard() }, 180)
-                    postDelayed({ dismissKeyboard() }, 420)
+                    submitAndCloseKeyboard()
                 }
                 return true
             }
+
             override fun deleteSurroundingText(before: Int, after: Int): Boolean {
-                repeat(before.coerceAtMost(64)) { tap(Glfw.KEY_BACKSPACE) }; return true
+                repeat(before.coerceAtMost(64)) {
+                    textTarget.key(Glfw.KEY_BACKSPACE, true)
+                    textTarget.key(Glfw.KEY_BACKSPACE, false)
+                }
+                return true
             }
-            private fun submitAndCloseKeyboard() {
-                // Deliver Enter to Minecraft, then dismiss after the IME has finished its action callback.
-                tap(Glfw.KEY_ENTER)
-                post { dismissKeyboard() }
-                postDelayed({ dismissKeyboard() }, 180)
-                postDelayed({ dismissKeyboard() }, 420)
-            }
+
             override fun performEditorAction(actionCode: Int): Boolean {
                 submitAndCloseKeyboard()
                 return true
             }
+
             override fun sendKeyEvent(event: KeyEvent): Boolean {
                 val k = AndroidKeyMap.toGlfw(event.keyCode) ?: return super.sendKeyEvent(event)
                 if (k == Glfw.KEY_ENTER) {
-                    if (event.action == KeyEvent.ACTION_UP) submitAndCloseKeyboard()
+                    if (event.action == KeyEvent.ACTION_DOWN) submitAndCloseKeyboard()
                     return true
                 }
                 textTarget.key(k, event.action == KeyEvent.ACTION_DOWN)
                 return true
             }
-            private fun tap(k: Int) { textTarget.key(k, true); textTarget.key(k, false) }
         }
     }
 }
