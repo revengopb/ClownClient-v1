@@ -652,7 +652,9 @@ class GameActivity : ComponentActivity(), SurfaceHolder.Callback, NativeBridge.L
     private fun onCommand(a: InputAction) {
         when (a) {
             InputAction.ShowKeyboard -> {
-                if (overlay.textEditorEnabled) hideGameKeyboard() else {
+                // The keyboard control is an opener, not a toggle: tapping it again must not
+                // dismiss an active IME or discard an in-progress chat composition.
+                if (!overlay.textEditorEnabled) {
                     overlay.textEditorEnabled = true; updatePointerCapture(); syncGyro()
                     overlay.requestFocus()
                     getSystemService(InputMethodManager::class.java).apply { restartInput(overlay); showSoftInput(overlay, 0) }
