@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+<title id="title">ClownClient — Minecraft Java on Android</title>
+<desc id="desc">A red-orange pixel cube beside the ClownClient title on a dark gaming background.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#090b16"/><stop offset="1" stop-color="#211018"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff6547"/><stop offset="1" stop-color="#bd172d"/></linearGradient>
+ <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb34b"/><stop offset="1" stop-color="#f04a25"/></linearGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity=".045"/></pattern>
+ <filter id="glow"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="1200" height="360" rx="26" fill="url(#bg)"/>
+<rect width="1200" height="360" rx="26" fill="url(#grid)"/>
+<circle cx="260" cy="180" r="130" fill="#ef432e" opacity=".16" filter="url(#glow)"/>
+<g transform="translate(112 78)">
+ <path d="M92 0 184 49 92 99 0 49Z" fill="#ff9b43"/>
+ <path d="M0 49 92 99V204L0 154Z" fill="url(#red)"/>
+ <path d="M184 49 92 99V204l92-50Z" fill="url(#orange)"/>
+ <path d="M46 74 92 99 138 74M92 99v52" fill="none" stroke="#ffe0a2" stroke-width="7" opacity=".9"/>
+ <path d="M20 54 92 15 164 54" fill="none" stroke="#ffd18a" stroke-width="5" opacity=".7"/>
+ <g fill="#fff2d9" opacity=".9"><rect x="28" y="115" width="14" height="14"/><rect x="49" y="136" width="9" height="9"/><rect x="139" y="112" width="12" height="12"/><rect x="120" y="157" width="8" height="8"/></g>
+</g>
+<g font-family="Arial,Helvetica,sans-serif">
+ <text x="370" y="166" fill="#fff" font-size="76" font-weight="800" letter-spacing="-3">ClownClient</text>
+ <rect x="374" y="190" width="370" height="3" rx="2" fill="url(#orange)"/>
+ <text x="374" y="235" fill="#ffb36a" font-size="25" font-weight="700" letter-spacing="4">MINECRAFT JAVA • ANDROID</text>
+ <text x="374" y="282" fill="#aeb2c3" font-size="19" letter-spacing="2">YOUR GAME. YOUR WORLD. YOUR WAY.</text>
+ <rect x="1000" y="42" width="132" height="42" rx="21" fill="#ff5638" fill-opacity=".15" stroke="#ff704c" stroke-opacity=".7"/>
+ <text x="1066" y="69" fill="#ffc08a" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="2">VERSION 1</text>
+</g>
+</svg>
