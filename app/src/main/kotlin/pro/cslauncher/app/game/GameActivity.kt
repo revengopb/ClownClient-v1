@@ -631,8 +631,22 @@ class GameActivity : ComponentActivity(), SurfaceHolder.Callback, NativeBridge.L
     // ---------------------------------------------------------------- commands from controls
     private fun hideGameKeyboard() {
         if (!::overlay.isInitialized) return
+        // Disable the editor first so a late IME callback cannot reopen the game text session.
         overlay.textEditorEnabled = false
-        getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(overlay.windowToken, 0)
+        val imm = getSystemService(InputMethodManager::class.java)
+        // Use both Android's IME API and window insets: some Android 10/11 keyboards ignore
+        // hideSoftInputFromWindow when the game is in immersive mode or the IME action was tapped.
+        imm.hideSoftInputFromWindow(overlay.windowToken, InputMethodManager.HIDE_NOT_ALWAYS)
+        androidx.core.view.WindowInsetsControllerCompat(window, overlay)
+            .hide(WindowInsetsCompat.Type.ime())
+        // A few IMEs finish their action after dispatching performEditorAction; repeat the hide
+        // after that callback has completed so the keyboard cannot remain stuck on screen.
+        overlay.postDelayed({
+            imm.hideSoftInputFromWindow(overlay.windowToken, InputMethodManager.HIDE_NOT_ALWAYS)
+            androidx.core.view.WindowInsetsControllerCompat(window, overlay)
+                .hide(WindowInsetsCompat.Type.ime())
+            updatePointerCapture(); syncGyro()
+        }, 120)
         updatePointerCapture(); syncGyro()
     }
     private fun onCommand(a: InputAction) {
