@@ -8,7 +8,7 @@ next time the Controls page or the editor lists layouts. The original file is ke
 cannot be imported moves to `controlmap/not-imported/` with a `.txt` note explaining why. Nothing is deleted.
 The editor provides a light voxel-scene preview and a quick joystick lock toggle. With lock enabled, pushing fully forward and releasing latches forward + sprint; touch the stick again or pull back before release to stop. Mode changes, focus loss and hiding the overlay release the lock.
 
-The built-in **CS Touch** layout has a left movement joystick, a clear central camera area, dedicated right-side actions and a compact top row. Saved `default-touch` overrides and other custom/imported layouts are preserved across upgrades. Resetting the built-in layout explicitly removes its saved override and restores CS Touch. Screen sizes and user control scaling vary; use Control Studio to adjust positions and sizes if needed.
+The built-in **ClownClient Touch** layout has a left movement joystick, a clear central camera area, dedicated right-side actions and a compact top row. Saved `default-touch` overrides and other custom/imported layouts are preserved across upgrades. Resetting the built-in layout explicitly removes its saved override and restores ClownClient Touch. Screen sizes and user control scaling vary; use Control Studio to adjust positions and sizes if needed.
 
 The default layout for new instances is chosen on the Controls page (Settings → Controls, or Home → Controls).
 Every import is decoded and validated before use. A broken file is rejected with a list of problems.
