@@ -135,39 +135,34 @@ jobs:
         continue-on-error: true
         run: ./gradlew :app:lintDebug --console=plain
 
-      - name: Release signing key (optional)
-        id: signing
+      - name: Configure mandatory release signing key
         env:
           KS_B64: ${{ secrets.CS_RELEASE_KEYSTORE_BASE64 }}
           KS_PASSWORD: ${{ secrets.CS_RELEASE_STORE_PASSWORD }}
           KS_ALIAS: ${{ secrets.CS_RELEASE_KEY_ALIAS }}
         run: |
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASSWORD" ] && [ -n "$KS_ALIAS" ]; then
-            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-            echo "CS_RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
-            echo "signed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::Release signing secrets not set; building unsigned/debug APK instead."
-            echo "signed=false" >> "$GITHUB_OUTPUT"
-          fi
+          test -n "$KS_B64" || { echo "::error::CS_RELEASE_KEYSTORE_BASE64 is required for update-compatible releases."; exit 1; }
+          test -n "$KS_PASSWORD" || { echo "::error::CS_RELEASE_STORE_PASSWORD is required."; exit 1; }
+          test -n "$KS_ALIAS" || { echo "::error::CS_RELEASE_KEY_ALIAS is required."; exit 1; }
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          test -s "$RUNNER_TEMP/release.keystore"
+          echo "CS_RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
 
-      - name: Build APK
+      - name: Build signed release APK
         env:
           CS_RELEASE_STORE_PASSWORD: ${{ secrets.CS_RELEASE_STORE_PASSWORD }}
           CS_RELEASE_KEY_ALIAS: ${{ secrets.CS_RELEASE_KEY_ALIAS }}
           CS_RELEASE_KEY_PASSWORD: ${{ secrets.CS_RELEASE_KEY_PASSWORD }}
         run: |
-          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
-            ./gradlew :app:assembleRelease --console=plain
-            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/clownclient.apk"
-          else
-            ./gradlew :app:assembleDebug --console=plain
-            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/clownclient.apk"
-          fi
+          ./gradlew :app:assembleRelease --console=plain
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/clownclient.apk"
 
-      - name: Verify APK label
+      - name: Verify APK package, label and signature
         run: |
-          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging "$RUNNER_TEMP/clownclient.apk" | head -n 5
+          BADGING=$("$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$RUNNER_TEMP/clownclient.apk")
+          echo "$BADGING" | head -n 5
+          echo "$BADGING" | grep -F "package: name='pro.cslauncher.x'" || { echo "::error::Unexpected Android package ID; refusing to publish updater APK."; exit 1; }
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$RUNNER_TEMP/clownclient.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
