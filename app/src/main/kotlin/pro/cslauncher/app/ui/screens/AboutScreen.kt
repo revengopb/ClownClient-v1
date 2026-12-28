@@ -24,7 +24,7 @@ import pro.cslauncher.app.R
 import pro.cslauncher.app.ui.LauncherViewModel
 import pro.cslauncher.app.ui.theme.*
 
-/** One credited project: who made it, its licence, what CS Launcher X uses it for, and where to read more. */
+/** One credited project: who made it, its licence, what ClownClient uses it for, and where to read more. */
 private data class Credit(val name: String, val by: String, val licence: String, val use: String, val url: String? = null, val licenceAsset: String? = null)
 
 private data class CreditGroup(val title: String, val icon: String, val items: List<Credit>)
@@ -175,7 +175,7 @@ private fun AboutCommunity(modifier: Modifier = Modifier, browse: (String) -> Un
             IconChip("group", Tint.INDIGO, 36.dp); Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text("Join the community", color = p.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                Text("Updates, support and more from Craft Studio.", color = p.textSecondary, fontSize = 10.sp, lineHeight = 14.sp)
+                Text("Updates, support and more from ClownClient.", color = p.textSecondary, fontSize = 10.sp, lineHeight = 14.sp)
             }
         }
         Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
