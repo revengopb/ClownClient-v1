@@ -80,6 +80,8 @@ object GameBrandingManager {
      */
     fun applyBranding(context: Context, gameDir: File, versionId: String, enabled: Boolean) {
         try {
+            // Remove obsolete CS Launcher packs from every instance before launch.
+            cleanupLegacyPacks(gameDir)
             val packDir = File(gameDir, "resourcepacks/$PACK_DIR_NAME")
             if (enabled) {
                 // 1. Ensure resource pack is generated
@@ -139,6 +141,23 @@ object GameBrandingManager {
         marker.writeText("""{"generator": 4, "version": "$versionId", "pack_format": $packFormat}""")
     }
 
+    /**
+     * Deletes only the two obsolete CS Launcher resource-pack folders and the
+     * previous generated branding folder. This is scoped to the selected
+     * instance's resourcepacks directory; user-created packs are untouched.
+     */
+    private fun cleanupLegacyPacks(gameDir: File) {
+        val resourcePacksDir = File(gameDir, "resourcepacks")
+        listOf("CS Launcher", "CS Launcher Plus", "CS-Dynamic-Branding").forEach { name ->
+            val legacyPack = File(resourcePacksDir, name)
+            if (legacyPack.exists()) {
+                runCatching { legacyPack.deleteRecursively() }
+                    .onFailure { CsLog.w(TAG, "Could not remove legacy pack $name: ${it.message}") }
+            }
+        }
+        updateOptionsFile(File(gameDir, "options.txt"), enablePack = false)
+    }
+
     private fun updateOptionsFile(optionsFile: File, enablePack: Boolean) {
         val lines = if (optionsFile.isFile) optionsFile.readLines().toMutableList() else mutableListOf()
         var packsIndex = -1
@@ -154,14 +173,19 @@ object GameBrandingManager {
         val currentPacksRaw = if (packsIndex >= 0) lines[packsIndex].substringAfter("resourcePacks:").trim() else "[]"
         val packEntries = parseJsonList(currentPacksRaw)
 
+        // Always strip obsolete launcher packs, whether ClownClient branding is enabled or not.
+        packEntries.removeAll { entry ->
+            entry.equals("file/CS Launcher", ignoreCase = true) ||
+            entry.equals("file/CS Launcher Plus", ignoreCase = true) ||
+            entry.equals("file/CS-Dynamic-Branding", ignoreCase = true)
+        }
+
         if (enablePack) {
             if (!packEntries.contains(PACK_ENTRY)) {
                 packEntries.add(PACK_ENTRY)
             }
         } else {
             packEntries.remove(PACK_ENTRY)
-            packEntries.remove("file/CS-Dynamic-Branding") // legacy cleanup
-            packEntries.remove("file/CS Launcher Plus") // legacy folder cleanup
         }
 
         val newPacksLine = "resourcePacks:" + packEntries.joinToString(prefix = "[", postfix = "]", separator = ",") { "\"$it\"" }
