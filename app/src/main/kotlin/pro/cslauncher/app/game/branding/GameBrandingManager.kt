@@ -148,12 +148,16 @@ object GameBrandingManager {
      */
     private fun cleanupLegacyPacks(gameDir: File) {
         val resourcePacksDir = File(gameDir, "resourcepacks")
-        listOf("CS Launcher", "CS Launcher Plus", "CS-Dynamic-Branding").forEach { name ->
-            val legacyPack = File(resourcePacksDir, name)
-            if (legacyPack.exists()) {
-                runCatching { legacyPack.deleteRecursively() }
-                    .onFailure { CsLog.w(TAG, "Could not remove legacy pack $name: ${it.message}") }
-            }
+        // Remove every legacy launcher pack variant (directory, zip, or other file),
+        // not just the two exact directory names. Keep unrelated/user resource packs.
+        resourcePacksDir.listFiles()?.filter { entry ->
+            val name = entry.name.trim()
+            name.equals("CS Launcher", ignoreCase = true) ||
+            name.startsWith("CS Launcher ", ignoreCase = true) ||
+            name.equals("CS-Dynamic-Branding", ignoreCase = true)
+        }?.forEach { legacyPack ->
+            runCatching { legacyPack.deleteRecursively() }
+                .onFailure { CsLog.w(TAG, "Could not remove legacy pack ${legacyPack.name}: ${it.message}") }
         }
         updateOptionsFile(File(gameDir, "options.txt"), enablePack = false)
     }
