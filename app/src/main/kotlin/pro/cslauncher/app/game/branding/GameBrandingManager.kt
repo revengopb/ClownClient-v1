@@ -7,13 +7,13 @@ import java.io.FileOutputStream
 import java.io.InputStream
 
 /**
- * CS Dynamic Branding Engine (Ported from CSL2).
+ * ClownClient Dynamic Branding Engine.
  * Customizes the Minecraft game's home screen, title, 360 panorama, cyber buttons,
  * dark loading screen, and splash texts entirely via generated resource pack.
  */
 object GameBrandingManager {
     private const val TAG = "GameBranding"
-    const val PACK_DIR_NAME = "CS Launcher Plus"
+    const val PACK_DIR_NAME = "ClownClient"
     const val PACK_ENTRY = "file/$PACK_DIR_NAME"
     private const val ASSET_DIR = "cs_branding"
 
@@ -75,7 +75,7 @@ object GameBrandingManager {
     )
 
     /**
-     * Applies CS Dynamic Branding or Vanilla look to the target game directory.
+     * Applies ClownClient Dynamic Branding or Vanilla look to the target game directory.
      * Called before Minecraft launches or when toggled in settings.
      */
     fun applyBranding(context: Context, gameDir: File, versionId: String, enabled: Boolean) {
@@ -86,7 +86,7 @@ object GameBrandingManager {
                 generatePackIfNeeded(context, packDir, versionId)
                 // 2. Enable in options.txt
                 updateOptionsFile(File(gameDir, "options.txt"), enablePack = true)
-                CsLog.i(TAG, "Applied CS Custom Game Home Screen to ${gameDir.name}")
+                CsLog.i(TAG, "Applied ClownClient Custom Game Home Screen to ${gameDir.name}")
             } else {
                 // Disable in options.txt
                 updateOptionsFile(File(gameDir, "options.txt"), enablePack = false)
@@ -98,8 +98,9 @@ object GameBrandingManager {
     }
 
     private fun generatePackIfNeeded(context: Context, packDir: File, versionId: String) {
-        val marker = File(packDir, ".cs-dynamic-branding.json")
-        if (packDir.isDirectory && marker.isFile) {
+        val marker = File(packDir, ".clownclient-dynamic-branding.json")
+        val legacyMarker = File(packDir, ".cs-dynamic-branding.json")
+        if (packDir.isDirectory && (marker.isFile || legacyMarker.isFile)) {
             // Already generated and intact
             return
         }
@@ -112,7 +113,7 @@ object GameBrandingManager {
             {
               "pack": {
                 "pack_format": $packFormat,
-                "description": "CS Launcher X Dynamic Game Appearance"
+                "description": "ClownClient Dynamic Game Appearance"
               }
             }
         """.trimIndent()
@@ -160,6 +161,7 @@ object GameBrandingManager {
         } else {
             packEntries.remove(PACK_ENTRY)
             packEntries.remove("file/CS-Dynamic-Branding") // legacy cleanup
+            packEntries.remove("file/CS Launcher Plus") // legacy folder cleanup
         }
 
         val newPacksLine = "resourcePacks:" + packEntries.joinToString(prefix = "[", postfix = "]", separator = ",") { "\"$it\"" }
